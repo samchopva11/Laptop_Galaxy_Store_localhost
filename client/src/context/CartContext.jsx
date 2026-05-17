@@ -14,7 +14,7 @@ export const CartProvider = ({ children }) => {
       if (user) {
         try {
           const config = { headers: { Authorization: `Bearer ${user.token}` } };
-          const { data } = await axios.get('http:/laptopgalaxystore.vercel.app/api/carts', config);
+          const { data } = await axios.get('http://localhost:5000/api/carts', config);
 
           //Gộp giỏ hàng hiện tại ở Local vào DB
           const localCart = JSON.parse(localStorage.getItem('cartItems')) || [];
@@ -56,7 +56,7 @@ export const CartProvider = ({ children }) => {
       try {
         const config = { headers: { Authorization: `Bearer ${user.token}` } };
         // SỬA: Dùng URL deployment
-        await axios.put('http://laptopgalaxystore.vercel.app/api/carts', { cartItems: updatedItems }, config);
+        await axios.put('http://localhost:5000/api/carts', { cartItems: updatedItems }, config);
       } catch (error) {
         console.error("Lỗi đồng bộ giỏ hàng:", error);
       }
