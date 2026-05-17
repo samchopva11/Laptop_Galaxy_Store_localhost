@@ -5,12 +5,14 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
 import ConfirmModal from '../components/ConfirmModal';
 import Pagination from '../components/Pagination';
+import { useLoading } from '../context/LoadingContext';
 import { Search, User, Mail, Shield, Edit2, X, Save, CheckCircle, XCircle, Trash2, Ban, Lock, Unlock } from 'lucide-react';
 
 const AdminUsers = () => {
   const { user, loading } = useContext(AuthContext);
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { startLoading, stopLoading } = useLoading();
   const [users, setUsers] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -72,6 +74,7 @@ const AdminUsers = () => {
   };
 
   const confirmActionExecute = async () => {
+    startLoading();
     const config = { headers: { Authorization: `Bearer ${user.token}` } };
 
     try {
@@ -89,8 +92,10 @@ const AdminUsers = () => {
         showToast(`Đã cập nhật thông tin ${u.name} thành công!`);
         setEditModal({ isOpen: false, user: null });
       }
-      fetchUsers();
+      await fetchUsers();
+      stopLoading();
     } catch (error) {
+      stopLoading();
       showToast(error.response?.data?.message || 'Có lỗi xảy ra khi thực hiện nhiệm vụ');
     }
   };

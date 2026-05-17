@@ -3,6 +3,7 @@ import { AuthContext } from '../context/AuthContext';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { Eye, EyeOff } from 'lucide-react';
+import { useLoading } from '../context/LoadingContext';
 
 const Login = () => {
   const [mode, setMode] = useState('login'); // 'login', 'register', 'forgot'
@@ -19,6 +20,7 @@ const Login = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const { login } = useContext(AuthContext);
+  const { startLoading, stopLoading } = useLoading();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirect = searchParams.get('redirect');
@@ -37,6 +39,7 @@ const Login = () => {
       }
     } finally {
       setLoading(false);
+      stopLoading();
     }
   };
 
@@ -44,6 +47,7 @@ const Login = () => {
     e.preventDefault();
     setError('');
     setLoading(true);
+    startLoading();
     try {
       if (step === 1) {
         await axios.post('http://localhost:5000/api/users', { name, email, password });
@@ -59,6 +63,7 @@ const Login = () => {
       setError(err.response?.data?.message || 'Có lỗi xảy ra');
     } finally {
       setLoading(false);
+      stopLoading();
     }
   };
 
@@ -67,6 +72,7 @@ const Login = () => {
     setError('');
     setSuccess('');
     setLoading(true);
+    startLoading();
     try {
       if (step === 1) {
         // Step 1: Request OTP
@@ -98,6 +104,7 @@ const Login = () => {
       setError(err.response?.data?.message || 'Có lỗi xảy ra');
     } finally {
       setLoading(false);
+      stopLoading();
     }
   };
 

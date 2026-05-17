@@ -5,11 +5,13 @@ import axios from 'axios';
 import { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
+import { useLoading } from '../context/LoadingContext';
 
 const Cart = () => {
   const { cartItems, removeFromCart, updateCartQty, clearCart } = useContext(CartContext);
   const { user } = useContext(AuthContext);
   const { showToast } = useToast();
+  const { startLoading, stopLoading } = useLoading();
   const navigate = useNavigate();
 
   // Shipping Form States
@@ -40,6 +42,7 @@ const Cart = () => {
 
     try {
       setIsSubmitting(true);
+      startLoading();
       const config = {
         headers: {
           'Content-Type': 'application/json',
@@ -61,8 +64,10 @@ const Cart = () => {
 
       showToast('Đơn hàng đã được phóng thành công!');
       clearCart();
+      stopLoading();
       navigate('/myorders');
     } catch (error) {
+      stopLoading();
       showToast('Lỗi truyền tin: ' + (error.response?.data?.message || error.message));
     } finally {
       setIsSubmitting(false);

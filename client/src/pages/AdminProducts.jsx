@@ -7,11 +7,13 @@ import { formatDisplayPrice, parseNumericPrice } from '../utils/priceFormatter';
 import { useToast } from '../context/ToastContext';
 import ConfirmModal from '../components/ConfirmModal';
 import Pagination from '../components/Pagination';
+import { useLoading } from '../context/LoadingContext';
 
 const AdminProducts = () => {
   const { user, loading } = useContext(AuthContext);
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { startLoading, stopLoading } = useLoading();
 
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -53,6 +55,7 @@ const AdminProducts = () => {
     const file = e.target.files[0];
     if (!file) return;
 
+    startLoading();
     const reader = new FileReader();
     reader.onload = async (evt) => {
       try {
@@ -162,8 +165,10 @@ const AdminProducts = () => {
         }
 
         if (fileInputRef.current) fileInputRef.current.value = '';
-        fetchData();
+        await fetchData();
+        stopLoading();
       } catch (error) {
+        stopLoading();
         console.error('Lỗi tổng quan import:', error);
         alert('Xảy ra lỗi nghiêm trọng khi đọc file. Hãy kiểm tra định dạng.');
       }
@@ -202,6 +207,7 @@ const AdminProducts = () => {
 
   const handleCreate = async (e) => {
     e.preventDefault();
+    startLoading();
     try {
       const config = { headers: { Authorization: `Bearer ${user.token}` } };
       const payload = {
@@ -220,9 +226,11 @@ const AdminProducts = () => {
         showToast('Đăng sản phẩm thành công! 🚀');
       }
 
-      fetchData();
+      await fetchData();
       handleCancel();
+      stopLoading();
     } catch (error) {
+      stopLoading();
       alert(error.response?.data?.message || 'Có lỗi xảy ra');
     }
   };
@@ -268,6 +276,7 @@ const AdminProducts = () => {
   };
 
   const confirmDeleteAction = async () => {
+    startLoading();
     try {
       const config = { headers: { Authorization: `Bearer ${user.token}` } };
 
@@ -281,9 +290,11 @@ const AdminProducts = () => {
         setSelectedIds(selectedIds.filter(id => id !== confirmDelete.id));
       }
 
-      fetchData();
+      await fetchData();
       setConfirmDelete({ isOpen: false, id: null, isBulk: false });
+      stopLoading();
     } catch (error) {
+      stopLoading();
       showToast(error.response?.data?.message || 'Lỗi khi xóa sản phẩm');
     }
   };

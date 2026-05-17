@@ -5,11 +5,13 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
 import ConfirmModal from '../components/ConfirmModal';
 import Pagination from '../components/Pagination';
+import { useLoading } from '../context/LoadingContext';
 
 const AdminCategories = () => {
   const { user, loading } = useContext(AuthContext);
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { startLoading, stopLoading } = useLoading();
   const [categories, setCategories] = useState([]);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -44,25 +46,31 @@ const AdminCategories = () => {
 
   const handleCreate = async (e) => {
     e.preventDefault();
+    startLoading();
     try {
       const config = { headers: { Authorization: `Bearer ${user.token}` } };
       await axios.post('http://localhost:5000/api/categories', { name, description }, config);
       setName('');
       setDescription('');
-      fetchCategories();
+      await fetchCategories();
       showToast('Thương hiệu mới đã được khởi tạo! ✦');
+      stopLoading();
     } catch (error) {
+      stopLoading();
       showToast(error.response?.data?.message || 'Không thể tạo thương hiệu');
     }
   };
 
   const confirmDeleteAction = async () => {
+    startLoading();
     try {
       const config = { headers: { Authorization: `Bearer ${user.token}` } };
       await axios.delete(`http://localhost:5000/api/categories/${confirmDelete.id}`, config);
-      fetchCategories();
+      await fetchCategories();
       showToast('Đã xóa thương hiệu thành công! 🗑️');
+      stopLoading();
     } catch (error) {
+      stopLoading();
       showToast(error.response?.data?.message || 'Lỗi khi xóa thương hiệu');
     }
   };

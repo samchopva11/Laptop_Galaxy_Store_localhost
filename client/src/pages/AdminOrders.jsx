@@ -6,11 +6,13 @@ import { formatDisplayPrice, parseNumericPrice } from '../utils/priceFormatter';
 import { useToast } from '../context/ToastContext';
 import ConfirmModal from '../components/ConfirmModal';
 import Pagination from '../components/Pagination';
+import { useLoading } from '../context/LoadingContext';
 
 const AdminOrders = () => {
   const { user, loading } = useContext(AuthContext);
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { startLoading, stopLoading } = useLoading();
   const [orders, setOrders] = useState([]);
 
   // States cho Tìm kiếm, Phân trang & Sắp xếp
@@ -46,12 +48,16 @@ const AdminOrders = () => {
   }, [user, navigate]);
 
   const updateStatus = async (id, status) => {
+    startLoading();
     try {
       const config = { headers: { Authorization: `Bearer ${user.token}` } };
       await axios.put(`http://localhost:5000/api/orders/${id}/status`, { status }, config);
       setOrders(orders.map(o => o._id === id ? { ...o, status } : o));
       showToast(`Cập nhật trạng thái: ${status} thành công! 🛸`);
+      stopLoading();
+      if (confirmCancel.isOpen) setConfirmCancel({ isOpen: false, id: null });
     } catch (error) {
+      stopLoading();
       showToast('Lỗi khi cập nhật trạng thái đơn hàng');
     }
   };

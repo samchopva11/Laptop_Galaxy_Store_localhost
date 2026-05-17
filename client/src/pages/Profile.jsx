@@ -4,10 +4,12 @@ import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { User, Mail, Save, Key, ShieldCheck, Rocket, Camera, Loader2, Eye, EyeOff } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
+import { useLoading } from '../context/LoadingContext';
 
 const Profile = () => {
   const { user, login, updateUserContext } = useContext(AuthContext);
   const { showToast } = useToast();
+  const { startLoading, stopLoading } = useLoading();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -58,6 +60,7 @@ const Profile = () => {
   };
 
   const handleUpdate = async () => {
+    startLoading();
     try {
       const config = {
         headers: {
@@ -77,7 +80,9 @@ const Profile = () => {
       showToast('Cập nhật hồ sơ thành công!');
       setPassword('');
       setConfirmPassword('');
+      stopLoading();
     } catch (error) {
+      stopLoading();
       console.error('Lỗi khi cập nhật hồ sơ:', error);
       showToast(error.response?.data?.message || 'Có lỗi xảy ra khi cập nhật');
     }
